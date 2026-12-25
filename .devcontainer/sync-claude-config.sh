@@ -90,6 +90,13 @@ sync_config_items() {
   done
 }
 
+# True when $1 is itself a mount point, or with a trailing slash, when something
+# is mounted below it. Field 5 of mountinfo is the mount point.
+is_mounted() {
+  awk -v p="$1" 'p ~ /\/$/ ? index($5, p) == 1 : $5 == p { found = 1 } END { exit !found }' \
+    "${MOUNTINFO_FILE:-/proc/self/mountinfo}"
+}
+
 link_project_state() {
   local projects_dir=$1 container_repo_root=$2
 
@@ -104,6 +111,22 @@ link_project_state() {
   link="$CONTAINER_CLAUDE_DIR/projects/$slug"
 
   mkdir -p "$projects_dir/$slug"
+
+  # A launcher may already mount the host's project state here. Clearing the
+  # path would then delete the sessions and memory on the host, so never do it.
+  if is_mounted "$link"; then
+    echo "Project state at $link is already mounted from the host; nothing to do"
+    return 0
+  fi
+  if is_mounted "$link/"; then
+    # Only part of it is mounted, such as memory/. A mount point cannot become a
+    # symlink, so bind the whole host directory over the path. It contains the
+    # same files as the mount it covers.
+    cp -rn "$link/." "$projects_dir/$slug/" 2>/dev/null || true
+    sudo mount --bind "$projects_dir/$slug" "$link"
+    echo "Bound project state $link to the writable host mount"
+    return 0
+  fi
 
   # A real directory here holds state Claude Code wrote before the link
   # existed. Carry it into the host mount rather than dropping it, then clear
