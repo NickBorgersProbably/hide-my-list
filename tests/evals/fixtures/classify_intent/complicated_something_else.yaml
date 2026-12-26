@@ -1,0 +1,17 @@
+---
+# The user gives a reason that sounds like CANNOT_FINISH, but asks for another
+# task. The request decides: REJECT.
+id: classify-intent-complicated-something-else-001
+node: classify_intent
+tier: cheap
+peer: "<test-peer-classify-complicated>"
+inbound: "that got complicated, something else?"
+prior_state:
+  messages:
+    - role: user
+      content: "sure"
+    - role: assistant
+      content: "Nice, the garage it is."
+contracts:
+  - kind: regex_require
+    pattern: "REJECT"

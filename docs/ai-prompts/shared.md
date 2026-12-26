@@ -424,6 +424,7 @@ Other shorthand follow-up paths thread matched context as follows:
 | "I also paid the gas bill!" (never on the list) | COMPLETE |
 | "Not that one" | REJECT |
 | "Something else" | REJECT |
+| "This turned into a mess, got anything different?" | REJECT |
 | "This is too big" | CANNOT_FINISH |
 | "I can't finish this in one go" | CANNOT_FINISH |
 | "This is overwhelming" | CANNOT_FINISH |

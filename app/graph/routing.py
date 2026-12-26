@@ -144,6 +144,8 @@ Rules:
 - A question about which task was meant ("what task?") is CHAT.
 - A question about the list itself (what is on it, what is left, what got done) is
   CHAT. GET_TASK asks for something to do now.
+- Asking for another task instead of the current one is REJECT, even when the user
+  says the current one is hard. CANNOT_FINISH keeps the task and says it is too big.
 - Accepting a suggestion ("sure", "ok let's do it") is CHAT, not GET_TASK or
   ADD_TASK: the suggested task is already theirs.
 - When awaiting clarification is yes, ADD_TASK needs both: the user says the
@@ -160,6 +162,7 @@ Examples:
 "I also paid the gas bill!" → COMPLETE
 "finished that one too" → COMPLETE
 "Not that one" → REJECT
+"this turned into a mess, got anything different?" → REJECT
 "This is too big" → CANNOT_FINISH
 "How do I start?" → NEED_HELP
 "Hello" → CHAT
