@@ -425,6 +425,10 @@ async def classify_intent(state: State) -> dict[str, Any]:
             if word_clean in valid_intents:
                 classified = word_clean
                 break
+        else:
+            # CHAT here is a default, not the model's choice (e.g. reasoning used
+            # up the output budget). Length only: the text can echo the user.
+            log.warning("classify_intent.no_label", response_length=len(raw))
 
         # CHECK_IN must never be inferred from user messages
         if classified == "CHECK_IN":

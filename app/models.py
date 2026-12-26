@@ -133,6 +133,10 @@ _TIER_MAX_TOKENS: dict[str, int] = {
     "cheap": 1024,
 }
 
+# Room for the hidden reasoning of a capped call. The proxy counts it against
+# max_tokens, so without this a long chain of thought would leave no label.
+_REASONING_TOKEN_ALLOWANCE = 3072
+
 # Per-request latency ceiling. The model backend holds one model in RAM and
 # serves one request at a time, so an unbounded call does not just delay its own
 # turn — it holds the only inference slot and every queued conversation waits
@@ -351,6 +355,8 @@ def llm(tier: Tier, *, temperature: float = 0.0, caller: str | None = None) -> C
     if max_tokens is not None:
         kwargs["max_tokens"] = max_tokens
     kwargs["extra_body"] = _caller_extra_body(caller)
+    if max_tokens is not None and kwargs["extra_body"]["think"]:
+        kwargs["max_tokens"] = max_tokens + _REASONING_TOKEN_ALLOWANCE
     base_model = ChatOpenAI(**kwargs)
 
     # Attach observability callback (one instance per llm() call so tier + caller

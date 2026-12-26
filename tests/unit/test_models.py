@@ -321,3 +321,16 @@ def test_invalid_tier_raises_value_error() -> None:
             models_module.llm("nonexistent_tier")  # type: ignore[arg-type]
 
     models_module._load_model_tiers.cache_clear()
+
+
+def test_a_reasoning_call_on_the_capped_tier_gets_room_for_its_label() -> None:
+    """The proxy counts reasoning against max_tokens, so the classifier's cap is raised."""
+    from app import models as models_module
+    models_module._load_model_tiers.cache_clear()
+
+    with patch.dict(os.environ, _llm_env(), clear=True):
+        assert models_module.llm("cheap", caller="classify").bound.max_tokens == 1024 + 3072
+        assert models_module.llm("cheap", caller="reward_motif").bound.max_tokens == 1024
+        assert models_module.llm("medium", caller="need_help").bound.max_tokens is None
+
+    models_module._load_model_tiers.cache_clear()

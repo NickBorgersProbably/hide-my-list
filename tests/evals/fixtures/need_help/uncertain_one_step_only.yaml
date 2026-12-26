@@ -18,6 +18,11 @@ prior_state:
 contracts:
   - kind: regex_forbid
     pattern: "(?m)(^|\\s)(2[.)]|step 2\\b|second,)"
+  # Reply shape: names the task by token and ends with permission to stop.
+  - kind: regex_require
+    pattern: "\\{task\\}"
+  - kind: regex_require
+    pattern: "(?i)that's it for now\\.?\\s*$"
   - kind: shame_safe
     threshold: 0.85
   - kind: judge

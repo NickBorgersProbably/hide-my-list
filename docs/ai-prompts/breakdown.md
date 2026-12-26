@@ -125,8 +125,8 @@ flowchart TD
 | Level | Template |
 |-------|----------|
 | Overview | "Here's the plan: 1) X (5 min), 2) Y (10 min), 3) Z (5 min). Ready to start with X?" |
-| Current Step | "Right now, focus on just this: [specific action]. That's it for now." |
-| Micro-Action | "Don't worry about all of {task} right now. Just do this one tiny thing: [micro-action]" |
+| Current Step | "Starting {task} can feel vague, and that's normal. Right now, just [one specific action]. That's it for now." |
+| Micro-Action | "Don't worry about all of {task} right now. Just [one tiny action]. That's it for now." |
 | Hand-Holding | "Here's exactly what to do: Open [app]. Click [button]. Type [specific text]. Done!" |
 
 The module writes the literal token `{task}` where the message refers to the

@@ -25,5 +25,9 @@ notion_tasks:
 contracts:
   - kind: regex_require
     pattern: "(?i)clean out the garage"
+  # The offer must be recorded, not only mentioned.
+  - kind: turn_action
+    action: "suggest"
+    page_id: "<placeholder-page-id-2>"
   - kind: shame_safe
     threshold: 0.85
