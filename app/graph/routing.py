@@ -142,6 +142,8 @@ Rules:
   something not on the list. "I also paid the bill" reports a finished thing;
   it never asks to add one.
 - A question about which task was meant ("what task?") is CHAT.
+- A question about the list itself (what is on it, what is left, what got done) is
+  CHAT. GET_TASK asks for something to do now.
 - Accepting a suggestion ("sure", "ok let's do it") is CHAT, not GET_TASK or
   ADD_TASK: the suggested task is already theirs.
 - When awaiting clarification is yes, ADD_TASK needs both: the user says the
@@ -162,6 +164,8 @@ Examples:
 "How do I start?" → NEED_HELP
 "Hello" → CHAT
 "What task?" → CHAT
+"what do I still have on there?" → CHAT
+"what should I do next?" → GET_TASK
 "sure" (right after the assistant suggested a task) → CHAT
 "ok let's do it" (right after the assistant suggested a task) → CHAT
 "the first one" (awaiting clarification: yes) → COMPLETE

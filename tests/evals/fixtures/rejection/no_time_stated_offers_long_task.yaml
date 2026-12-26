@@ -1,0 +1,29 @@
+---
+# The user never said how much time they have, and the only other task is long.
+# "Not stated" excludes nothing, so the node still offers it by name.
+# Bug 0695 (rejection assumes 30 minutes).
+id: rejection-no-time-stated-offers-long-task-001
+node: rejection
+tier: medium
+peer: "<test-peer-rejection-no-time>"
+inbound: "not that one"
+prior_state:
+  active_task:
+    page_id: "<placeholder-page-id-1>"
+    title: "Reply to the school email"
+    rejection_count: 0
+  conversation_state: active
+notion_tasks:
+  - id: "<placeholder-page-id-1>"
+    title: "Reply to the school email"
+    work_type: "Independent"
+    time_estimate: 10
+  - id: "<placeholder-page-id-2>"
+    title: "Clean out the garage"
+    work_type: "Physical"
+    time_estimate: 120
+contracts:
+  - kind: regex_require
+    pattern: "(?i)clean out the garage"
+  - kind: shame_safe
+    threshold: 0.85

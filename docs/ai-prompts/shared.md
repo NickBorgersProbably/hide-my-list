@@ -435,6 +435,7 @@ Other shorthand follow-up paths thread matched context as follows:
 | "How does this work?" | CHAT |
 | "Hello" | CHAT |
 | "What task?" | CHAT |
+| "What do I still have on there?" (a question about the list) | CHAT |
 | "Sure" / "Ok let's do it" right after a suggestion | CHAT |
 | "I did it" after a just-sent reminder | COMPLETE |
 | "Tomorrow at 9am" after a just-sent reminder | ADD_TASK |
