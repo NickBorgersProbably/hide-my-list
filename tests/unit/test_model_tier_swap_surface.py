@@ -10,7 +10,7 @@ Two invariants:
 Model identifier patterns that count as hardcoded (regex):
   - claude-(opus|sonnet|haiku) — Anthropic model families
   - gpt-                       — OpenAI models
-  - gemma                      — Google Gemma models
+  - gemma, qwen                — open-weight families, local or cloud
 
 These patterns are intentionally broad — any string that looks like a
 specific model reference outside the designated file is a violation.
@@ -43,7 +43,8 @@ _REQUIRED_KEYS: frozenset[str] = frozenset(["expensive", "medium", "cheap", "rem
 _MODEL_PATTERN = re.compile(
     r"claude-(?:opus|sonnet|haiku)"  # Anthropic families
     r"|gpt-"  # OpenAI
-    r"|gemma",  # Google Gemma
+    r"|gemma"  # Google Gemma
+    r"|qwen",  # Alibaba Qwen
     re.IGNORECASE,
 )
 

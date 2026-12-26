@@ -101,8 +101,8 @@ anything else whose output the fixtures score:
 
 ```bash
 ENABLE_LIVE_LLM_EVALS=true \
-EVAL_MODELS=gemma4-small \
-EVAL_BASELINE_MODELS=gemma4-small \
+EVAL_MODELS=qwen4 \
+EVAL_BASELINE_MODELS=qwen4 \
 EVAL_BUDGET_USD=5 \
 LLM_PROXY_API_KEY=fake-key \
 LLM_PROXY_BASE_URL=https://llm.featherback-mermaid.ts.net/v1 \
@@ -184,7 +184,7 @@ rationale and a plan for removal.
 Two assertions:
 1. `setup/model-tiers.json` parses as JSON with exactly `{expensive, medium, cheap, reminder}` keys and non-empty string values.
 2. No Python file in `app/` (except `app/models.py`) contains a hardcoded model
-   identifier matching `claude-(opus|sonnet|haiku)|gpt-|gemma`.
+   identifier matching `claude-(opus|sonnet|haiku)|gpt-|gemma|qwen`.
 
 Pre-existing violations (before this test was introduced) are listed in
 `_KNOWN_VIOLATIONS` as `(relative_path, line_number)` pairs. New violations
@@ -432,9 +432,10 @@ boots the full stack and makes no LLM calls (no real API keys are required —
 compose smoke uses placeholder env values).
 The production app runtime uses the same proxy configuration.
 
-Model IDs are validated against a known-prefix allowlist (`claude-`, `gemma`,
-`gpt-`) at startup. Swapping a tier to any supported alias is a one-line
-change in `setup/model-tiers.json`; no Python adapter changes are required.
+Model IDs are validated at startup: an exact self-hosted alias (`_LOCAL_MODELS`,
+now `qwen4`) or a provider prefix (`claude-`, `gpt-`). Swapping a tier to any
+supported alias is a one-line change in `setup/model-tiers.json`; no Python
+adapter changes are required.
 All LLM routing stays through `app/models.py:llm(tier)`.
 
 Unit tests for provider-boundary behavior must assert the exact `ChatOpenAI`

@@ -3,7 +3,7 @@ name: Model Swap Eval
 # Runs the eval layer against a CANDIDATE model alongside the current
 # baseline. Posts a markdown comparison report. Use this before
 # swapping a tier in setup/model-tiers.json to a cheaper / different
-# model (e.g., gemma4-small).
+# model (e.g., qwen4).
 #
 # Manual only (workflow_dispatch). Real LLM calls. Gated by
 # EVAL_BUDGET_USD soft cap (default $15). Typical cost $5-10 per run.
@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       candidate_model:
-        description: 'LiteLLM model alias to evaluate (e.g., gemma4-small)'
+        description: 'LiteLLM model alias to evaluate (e.g., qwen4)'
         required: true
         type: string
       candidate_tier:

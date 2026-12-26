@@ -91,7 +91,7 @@ LiteLLM proxy at `LLM_PROXY_BASE_URL`; LiteLLM dispatches by model alias.
 
 To remap tiers: edit `setup/model-tiers.json` values to point at your model IDs, then restart
 the stack. `app/models.py` validates the mapping at startup and raises if any tier is missing
-or uses a model ID prefix not in the accepted allowlist (`claude-`, `gemma`, `gpt-`).
+or uses a model ID that is not `qwen4` and does not start with `claude-` or `gpt-`.
 
 ## Contributor Hooks
 

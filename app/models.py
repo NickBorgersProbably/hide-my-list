@@ -5,14 +5,14 @@ a single llm(tier) factory function. Validates model IDs at startup.
 
 Tiers (model alias resolves via setup/model-tiers.json; per-tier output caps
 are set here):
-  expensive -> gemma4-small, uncapped (GET_TASK scoring)
-  medium    -> gemma4-small, uncapped (user-facing replies + intake's
+  expensive -> qwen4, uncapped (GET_TASK scoring)
+  medium    -> qwen4, uncapped (user-facing replies + intake's
                                         structured JSON)
-  cheap     -> gemma4-small, max_tokens=1024 (capped short-output work:
+  cheap     -> qwen4, max_tokens=1024 (capped short-output work:
                                                intent classification, reward
                                                motif, intake dedup, completion
                                                title match, theme evolution)
-  reminder  -> gemma4-small, uncapped (reminder cron; currently no caller)
+  reminder  -> qwen4, uncapped (reminder cron; currently no caller)
 
 Reasoning ("think") is decided per caller, not per tier. The model host serves
 one request at a time and the proxy in front of it gives up on any single
@@ -33,12 +33,13 @@ dropped. Only the label-only cheap tier carries an output cap (see
 _TIER_MAX_TOKENS).
 
 All tiers point at the same model alias because the LLM host can only
-hold one Gemma model in RAM at a time. Tiers differ only in the output cap
+hold one large model in RAM at a time. Tiers differ only in the output cap
 today; reasoning is decided per caller, not per tier.
 
 Model IDs are sent as OpenAI-format chat-completion requests to the
 LiteLLM proxy at LLM_PROXY_BASE_URL. Adding a new provider family is
-just adding its prefix to _VALID_MODEL_PREFIXES.
+just adding its prefix to _VALID_MODEL_PREFIXES. Adding a self-hosted model is
+adding its exact alias to _LOCAL_MODELS.
 
 LangSmith guard: refuses boot when LANGSMITH_TRACING=true unless
 ALLOW_PRIVATE_TRACE_EXPORT=true is also set. Private user data (task titles,
@@ -79,19 +80,21 @@ Tier = Literal["expensive", "medium", "cheap", "reminder"]
 
 _VALID_TIERS: frozenset[str] = frozenset(["expensive", "medium", "cheap", "reminder"])
 
-# Known model-ID prefixes accepted by the LiteLLM proxy. A startup-time
-# allowlist catches typos in setup/model-tiers.json before the first call.
-_VALID_MODEL_PREFIXES: tuple[str, ...] = ("claude-", "gemma", "gpt-")
+# Prefixes of the external provider families the LiteLLM proxy accepts. With
+# _LOCAL_MODELS this is a startup-time allowlist: it catches typos in
+# setup/model-tiers.json before the first call.
+_VALID_MODEL_PREFIXES: tuple[str, ...] = ("claude-", "gpt-")
 
-# Model-ID prefixes served by the self-hosted model on the tailnet rather than
-# by an external provider. The proxy forwards `claude-` and `gpt-` aliases off
-# the network; `gemma` is the locally-hosted family.
+# Exact aliases served by the self-hosted model on the tailnet rather than by an
+# external provider. Never match these by prefix: the proxy also serves cloud
+# models of the same families under similar names, so a family name says nothing
+# about where the data goes.
 #
 # This exists so a caller can refuse to send private data through a tier that
 # has been swapped to an external provider. setup/model-tiers.json is editable
 # without touching call sites, so a privacy promise made in prose is only worth
 # as much as the check that enforces it — see is_local_tier().
-_LOCAL_MODEL_PREFIXES: tuple[str, ...] = ("gemma",)
+_LOCAL_MODELS: frozenset[str] = frozenset({"qwen4"})
 
 # Callers that run with reasoning ("think") on unless LLM_REASONING_CALLERS
 # says otherwise. The proxy passes `think` straight through to the Ollama
@@ -249,18 +252,17 @@ def _load_model_tiers() -> dict[str, str]:
             f"Expected tiers: {sorted(_VALID_TIERS)}"
         )
 
-    # Validate model IDs against the known-prefix allowlist. The proxy is the
+    # Validate model IDs against the allowlist. The proxy is the
     # source of truth for which aliases actually resolve; this check only
     # catches obvious typos at startup.
     for tier, model_id in data.items():
         if tier not in _VALID_TIERS:
             continue  # Extra keys are ignored
-        if not isinstance(model_id, str) or not any(
-            model_id.startswith(p) for p in _VALID_MODEL_PREFIXES
-        ):
+        if model_id not in _LOCAL_MODELS and not model_id.startswith(_VALID_MODEL_PREFIXES):
             raise RuntimeError(
                 f"setup/model-tiers.json tier '{tier}' has invalid model ID '{model_id}'. "
-                f"Model IDs must start with one of: {_VALID_MODEL_PREFIXES}."
+                f"Model IDs must be one of {sorted(_LOCAL_MODELS)} or start with "
+                f"one of {_VALID_MODEL_PREFIXES}."
             )
 
     return data
@@ -283,7 +285,7 @@ def is_local_tier(tier: Tier) -> bool:
         model_id = _load_model_tiers()[tier]
     except Exception:
         return False
-    return any(model_id.startswith(prefix) for prefix in _LOCAL_MODEL_PREFIXES)
+    return model_id in _LOCAL_MODELS
 
 
 def llm(tier: Tier, *, temperature: float = 0.0, caller: str | None = None) -> ChatOpenAI:

@@ -1,6 +1,6 @@
 {
-  "expensive": "gemma4-small",
-  "medium": "gemma4-small",
-  "cheap": "gemma4-small",
-  "reminder": "gemma4-small"
+  "expensive": "qwen4",
+  "medium": "qwen4",
+  "cheap": "qwen4",
+  "reminder": "qwen4"
 }

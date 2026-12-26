@@ -30,7 +30,7 @@ the raw token would ding it as an unfilled placeholder).
 
 Invocation:
     ENABLE_LIVE_LLM_EVALS=true \\
-    EVAL_MODELS=claude-haiku-4-5,gemma4-small \\
+    EVAL_MODELS=claude-haiku-4-5,qwen4 \\
     EVAL_BUDGET_USD=15 \\
     pytest tests/evals/ -v
 """
@@ -68,7 +68,7 @@ _COST_PER_MTOK_USD: dict[str, dict[str, float]] = {
     "claude-sonnet-4-6": {"input": 3.0, "output": 15.0},
     "claude-sonnet-5": {"input": 3.0, "output": 15.0},
     "claude-haiku-4-5": {"input": 0.80, "output": 4.0},
-    "gemma4-small": {"input": 0.10, "output": 0.40},  # self-hosted estimate
+    "qwen4": {"input": 0.10, "output": 0.40},  # self-hosted estimate
 }
 _DEFAULT_COST = {"input": 5.0, "output": 25.0}  # unknown alias fallback
 

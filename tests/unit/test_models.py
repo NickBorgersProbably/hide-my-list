@@ -21,24 +21,24 @@ def test_model_tiers_json_exists() -> None:
     assert not missing, f"model-tiers.json missing tiers: {sorted(missing)}"
 
 
-def test_all_tiers_have_known_model_id_prefix() -> None:
-    """All model IDs in model-tiers.json must use a known provider prefix.
+def test_all_tiers_have_known_model_id() -> None:
+    """All model IDs in model-tiers.json must be a local alias or a known provider's.
 
-    The allowlist mirrors app.models._VALID_MODEL_PREFIXES — the proxy is the
+    The allowlist mirrors app.models — the proxy is the
     source of truth for which aliases actually resolve; this check only catches
     typos at startup. Importing the constant keeps the two in lockstep.
     """
     import json
 
-    from app.models import _VALID_MODEL_PREFIXES
+    from app.models import _LOCAL_MODELS, _VALID_MODEL_PREFIXES
     tiers_path = Path(__file__).parent.parent.parent / "setup" / "model-tiers.json"
     data = json.loads(tiers_path.read_text(encoding="utf-8"))
 
     for tier, model_id in data.items():
         if tier in {"expensive", "medium", "cheap", "reminder"}:
-            assert any(model_id.startswith(p) for p in _VALID_MODEL_PREFIXES), (
-                f"Tier '{tier}' model '{model_id}' must start with one of "
-                f"{_VALID_MODEL_PREFIXES}"
+            assert model_id in _LOCAL_MODELS or model_id.startswith(_VALID_MODEL_PREFIXES), (
+                f"Tier '{tier}' model '{model_id}' must be one of {sorted(_LOCAL_MODELS)} "
+                f"or start with one of {_VALID_MODEL_PREFIXES}"
             )
 
 
@@ -176,7 +176,7 @@ def test_llm_constructs_chatopenai_with_expected_kwargs() -> None:
 def test_max_tokens_per_tier() -> None:
     """Tiers control model aliases and output caps; caller plus LLM_REASONING_CALLERS controls think.
 
-    The output-token cap was a Claude-era default that truncated gemma4-small's
+    The output-token cap was a Claude-era default that truncated the local model's
     think+structured-JSON intake output. Non-cheap tiers (medium/expensive/reminder)
     send no cap so structured-JSON output is never truncated; cheap (intent classifier)
     only emits a label and keeps a small cap.
