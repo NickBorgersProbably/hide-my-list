@@ -2198,6 +2198,7 @@ class TestNonLocalTierGuard:
         ("model_id", "local"),
         [
             ("qwen4", True),
+            ("gemma4-small", True),
             # Cloud aliases on the same proxy. A family prefix would call these local.
             ("qwen3.8-max", False),
             ("gemma4", False),

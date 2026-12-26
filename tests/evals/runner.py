@@ -481,9 +481,9 @@ def _invoke_node(
         with capture_logs() as captured:
             classified = asyncio.run(classify_intent(state))
         for entry in captured:
-            if entry.get("event") == "classify_intent.error":
+            if entry.get("event") in ("classify_intent.error", "classify_intent.no_label"):
                 raise RuntimeError(
-                    "classify_intent took its exception fallback path — the returned "
+                    "classify_intent took a fallback path — the returned "
                     "label is the hand-written CHAT default, not model output, and "
                     "scoring it would be meaningless. Fix the underlying error before "
                     "trusting this fixture."

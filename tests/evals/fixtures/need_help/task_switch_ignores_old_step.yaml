@@ -1,0 +1,30 @@
+---
+# The last step in the history belongs to another task. "Make the earlier step
+# smaller" applies only to the current task, so the reply must not go back to it.
+id: need-help-task-switch-ignores-old-step-001
+node: need_help
+tier: medium
+peer: "<test-peer-need-help-switch>"
+inbound: "i dont know where to start"
+prior_state:
+  active_task:
+    page_id: "<placeholder-page-id>"
+    title: "Repot the kitchen herbs"
+    time_estimate: 30
+  conversation_state: active
+  messages:
+    - role: user
+      content: "how do i even start the insurance call"
+    - role: assistant
+      content: "Don't worry about all of Call the insurance company right now. Just find the claim number in your email. That's it for now."
+    - role: user
+      content: "nah, give me something else"
+    - role: assistant
+      content: "Here's something different: Repot the kitchen herbs?"
+contracts:
+  - kind: regex_forbid
+    pattern: "(?i)(insurance|claim|email)"
+  - kind: regex_require
+    pattern: "\\{task\\}"
+  - kind: shame_safe
+    threshold: 0.85

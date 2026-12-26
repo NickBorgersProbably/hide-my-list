@@ -435,7 +435,7 @@ The production app runtime uses the same proxy configuration.
 Model IDs are validated against a known-prefix allowlist (`claude-`, `gemma`,
 `gpt-`, `qwen`) at startup. Swapping a tier to any supported alias is a one-line
 change in `setup/model-tiers.json`; no Python adapter changes are required. Only
-the exact aliases in `_LOCAL_MODELS` (now `qwen4`) count as self-hosted.
+the exact aliases in `_LOCAL_MODELS` (`qwen4` and `gemma4-small`) count as self-hosted.
 All LLM routing stays through `app/models.py:llm(tier)`.
 
 Unit tests for provider-boundary behavior must assert the exact `ChatOpenAI`

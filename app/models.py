@@ -96,7 +96,8 @@ _VALID_MODEL_PREFIXES: tuple[str, ...] = ("claude-", "gemma", "gpt-", "qwen")
 # has been swapped to an external provider. setup/model-tiers.json is editable
 # without touching call sites, so a privacy promise made in prose is only worth
 # as much as the check that enforces it — see is_local_tier().
-_LOCAL_MODELS: frozenset[str] = frozenset({"qwen4"})
+# gemma4-small, the earlier default, stays listed so a rollback keeps working.
+_LOCAL_MODELS: frozenset[str] = frozenset({"qwen4", "gemma4-small"})
 
 # Callers that run with reasoning ("think") on unless LLM_REASONING_CALLERS
 # says otherwise. The proxy passes `think` straight through to the Ollama

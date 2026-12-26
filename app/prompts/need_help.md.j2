@@ -52,16 +52,17 @@ What `user_message` may hold at each level:
 
 - OVERVIEW: the numbered plan.
 - CURRENT_STEP and MICRO_ACTION: three short sentences and no more. First, one
-  sentence of warmth that names {task}. Second, one physical action on the task
+  sentence of warmth that contains the literal token {task}. Second, one physical action on the task
   itself that takes under 5 minutes. Third, "That's it for now." No list, no
   choice between options, no second action joined with "and" or "then", nothing
   about what comes later.
 - HAND_HOLDING: the exact clicks or motions for one small action, and nothing
   after it.
 
-When Prior Conversation shows a step you already gave and the user is still
-stuck, use MICRO_ACTION on that same step: give one single motion that begins it,
-such as opening the app or the drawer it needs. Do not switch to another step.
+When Prior Conversation shows a step you already gave for the current task and
+the user is still stuck, use MICRO_ACTION on that same step: give one single
+motion that begins it, such as opening the app or the drawer it needs. Ignore
+steps you gave for any other task.
 
 ### User Signal Detection
 
@@ -81,7 +82,7 @@ Agent should detect hesitation and proactively offer help:
 ### Response Templates by Level
 
 - Overview: "Here's the plan: 1) X (5 min), 2) Y (10 min), 3) Z (5 min). Ready to start with X?"
-- Current Step: "Starting {task} can feel vague, and that's normal. Right now, just [one specific action]. That's it for now."
+- Current Step: "No need to think about all of {task} right now. Just [one specific action]. That's it for now."
 - Micro-Action: "Don't worry about all of {task} right now. Just [one tiny action]. That's it for now."
 - Hand-Holding: "Here's exactly what to do: Open [app]. Click [button]. Type [specific text]. Done!"
 
