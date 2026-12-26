@@ -62,7 +62,7 @@ RESPONSE LEVELS (choose based on user signals):
 1. OVERVIEW: List all steps with time estimates (confident user)
 2. CURRENT_STEP: Focus on just the next step (uncertain user)
 3. MICRO_ACTION: Provide the tiniest possible first action (stuck user)
-4. HAND_HOLDING: Extremely detailed, click-by-click guidance (very stuck)
+4. HAND_HOLDING: Exact guidance for one immediate motion (very stuck)
 
 What `user_message` may hold at each level:
 
@@ -72,7 +72,7 @@ What `user_message` may hold at each level:
   itself that takes under 5 minutes. Third, "That's it for now." No list, no
   choice between options, no second action joined with "and" or "then", nothing
   about what comes later.
-- HAND_HOLDING: the exact clicks or motions for one small action, and nothing
+- HAND_HOLDING: the exact click or motion for one small action, and nothing
   after it.
 
 When Prior Conversation shows a step you already gave for the current task and
@@ -128,7 +128,7 @@ flowchart TD
 | Overview | "Here's the plan: 1) X (5 min), 2) Y (10 min), 3) Z (5 min). Ready to start with X?" |
 | Current Step | "No need to think about all of {task} right now. Just [one specific action]. That's it for now." |
 | Micro-Action | "Don't worry about all of {task} right now. Just [one tiny action]. That's it for now." |
-| Hand-Holding | "Here's exactly what to do: Open [app]. Click [button]. Type [specific text]. Done!" |
+| Hand-Holding | "I hear you. Open [app]. That's it for now." |
 
 The module writes the literal token `{task}` where the message refers to the
 current task; the application substitutes the exact stored title before
@@ -151,31 +151,19 @@ AI: "Here's the full breakdown:
 **Uncertain User:**
 ```
 User: "I guess I'll do the report..."
-AI: "Let's make this concrete. Your first step:
-     → Open a new document and write just the title and your name.
-
-     That's it for now. Let me know when that's done and I'll give you the next piece."
+AI: "No need to think about all of {task} right now. Open a new document. That's it for now."
 ```
 
 **Stuck User:**
 ```
 User: "I don't know where to start"
-AI: "Totally fine - let's make this tiny.
-
-     Right now, just open your email and find the original request.
-     Don't do anything else yet. Just find it and tell me when you have it open."
+AI: "Don't worry about all of {task} right now. Open your email. That's it for now."
 ```
 
 **Very Stuck User:**
 ```
 User: "I still can't get going"
-AI: "I hear you. Let's go even smaller.
-
-     Step 1: Put your phone in another room.
-     Step 2: Set a 10-minute timer.
-     Step 3: Open [specific app/file].
-
-     Just do step 1 right now. I'll be here when you're back."
+AI: "I hear you. Open [specific app/file]. That's it for now."
 ```
 
 

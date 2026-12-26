@@ -149,9 +149,10 @@ bookkeeping in the confirmation.
 
 ### Duplicate Task Detection
 
-The application compares your answer with the open tasks after you reply. Do not
-check, search, or mention duplicates. You have no tools: answer with exactly one
-of the JSON objects under Output Format and nothing else.
+After you return a normal save object, the application compares its proposed
+title with the open tasks before creating anything. Do not check, search, or
+mention duplicates. You have no tools: answer with exactly one of the JSON
+objects under Output Format and nothing else.
 
 If the user asks whether something is already on the list, return the normal save
 object for it. The application finds the existing task and tells the user. Never
