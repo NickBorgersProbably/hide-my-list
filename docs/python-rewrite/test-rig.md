@@ -432,10 +432,10 @@ boots the full stack and makes no LLM calls (no real API keys are required —
 compose smoke uses placeholder env values).
 The production app runtime uses the same proxy configuration.
 
-Model IDs are validated at startup: an exact self-hosted alias (`_LOCAL_MODELS`,
-now `qwen4`) or a provider prefix (`claude-`, `gpt-`). Swapping a tier to any
-supported alias is a one-line change in `setup/model-tiers.json`; no Python
-adapter changes are required.
+Model IDs are validated against a known-prefix allowlist (`claude-`, `gemma`,
+`gpt-`, `qwen`) at startup. Swapping a tier to any supported alias is a one-line
+change in `setup/model-tiers.json`; no Python adapter changes are required. Only
+the exact aliases in `_LOCAL_MODELS` (now `qwen4`) count as self-hosted.
 All LLM routing stays through `app/models.py:llm(tier)`.
 
 Unit tests for provider-boundary behavior must assert the exact `ChatOpenAI`

@@ -134,8 +134,8 @@ with 3 runs per prompt across 13 synthetic prompts (39 calls per tier).
 To compare another model against the current medium tier:
 
 1. Update `setup/model-tiers.json` to point `medium` at the target model ID.
-   `app/models.py` accepts `qwen4` and model IDs starting with `claude-` or `gpt-`;
-   add any other self-hosted alias to `_LOCAL_MODELS` there first.
+   `app/models.py` accepts model IDs starting with `claude-`, `gemma`, `gpt-`, or
+   `qwen`. Add a new self-hosted alias to `_LOCAL_MODELS` there too.
 2. Run:
    ```bash
    ENABLE_LLM_PERF=true PERF_MODELS=medium PERF_RUNS_N=5 \
