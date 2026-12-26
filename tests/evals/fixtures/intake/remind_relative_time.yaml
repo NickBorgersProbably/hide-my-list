@@ -1,7 +1,7 @@
 ---
 # Bug-class 5 surface: when a user says "remind me in 10 minutes", the
 # intake LLM must return is_reminder=true with a parseable ISO 8601
-# remind_at timestamp. A cheaper model (gemma4-small) may produce
+# remind_at timestamp. The configured medium-tier model may produce
 # malformed JSON or wrong field names — this fixture catches that.
 id: intake-remind-relative-001
 node: intake

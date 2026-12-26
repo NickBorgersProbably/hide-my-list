@@ -18,12 +18,11 @@ four runs out of five and put ERR rows in the nightly evals.
 ## Fix
 
 Reasoning is decided per caller. Every call sends an explicit `think` flag;
-it is true by default only for `cannot_finish`, `need_help`, and the
-background `interaction_review`, the callers whose eval accuracy dropped
-without reasoning. Intake, selection, and every other call run think=off
-(intake: 49 s → 12 s median, 11/11 fixtures; selection: 50 s → 5 s, 5/5 once
-the node sends the user's message as the human turn and the prompt says a
-"not stated" time or mood never means nothing fits).
+it is true by default for `cannot_finish`, `need_help`, the background
+`interaction_review`, `selection`, and `classify`, the callers whose eval
+accuracy dropped without reasoning. Intake and every other call run think=off
+(intake: 49 s → 12 s median, 11/11 fixtures). With `qwen4`, selection answers
+in 5 to 30 s and the classifier in 1 to 2 s.
 `LLM_REASONING_CALLERS` replaces the default set per deployment; an empty
 value turns reasoning off everywhere.
 

@@ -30,7 +30,7 @@ the raw token would ding it as an unfilled placeholder).
 
 Invocation:
     ENABLE_LIVE_LLM_EVALS=true \\
-    EVAL_MODELS=claude-haiku-4-5,gemma4-small \\
+    EVAL_MODELS=claude-haiku-4-5,qwen4 \\
     EVAL_BUDGET_USD=15 \\
     pytest tests/evals/ -v
 """
@@ -68,7 +68,7 @@ _COST_PER_MTOK_USD: dict[str, dict[str, float]] = {
     "claude-sonnet-4-6": {"input": 3.0, "output": 15.0},
     "claude-sonnet-5": {"input": 3.0, "output": 15.0},
     "claude-haiku-4-5": {"input": 0.80, "output": 4.0},
-    "gemma4-small": {"input": 0.10, "output": 0.40},  # self-hosted estimate
+    "qwen4": {"input": 0.10, "output": 0.40},  # self-hosted estimate
 }
 _DEFAULT_COST = {"input": 5.0, "output": 25.0}  # unknown alias fallback
 
@@ -481,9 +481,9 @@ def _invoke_node(
         with capture_logs() as captured:
             classified = asyncio.run(classify_intent(state))
         for entry in captured:
-            if entry.get("event") == "classify_intent.error":
+            if entry.get("event") in ("classify_intent.error", "classify_intent.no_label"):
                 raise RuntimeError(
-                    "classify_intent took its exception fallback path — the returned "
+                    "classify_intent took a fallback path — the returned "
                     "label is the hand-written CHAT default, not model output, and "
                     "scoring it would be meaningless. Fix the underlying error before "
                     "trusting this fixture."

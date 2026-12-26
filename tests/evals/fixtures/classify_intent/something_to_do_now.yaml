@@ -1,0 +1,16 @@
+---
+# Neighbour of left_on_my_list: asking for something to do now stays GET_TASK.
+id: classify-intent-something-to-do-now-001
+node: classify_intent
+tier: cheap
+peer: "<test-peer-classify-do-now>"
+inbound: "ok whats next"
+prior_state:
+  messages:
+    - role: user
+      content: "Done!"
+    - role: assistant
+      content: "Take the recycling out — done."
+contracts:
+  - kind: regex_require
+    pattern: "GET_TASK"

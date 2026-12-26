@@ -12,7 +12,7 @@ An AI-powered task manager where users never directly view their task list. The 
 - [Architecture](architecture.md) - System architecture: Python + LangGraph container topology, reminder outbox, scheduled jobs
 - [Agentic Pipeline Learnings](agentic-pipeline-learnings.md) - Prescriptive lessons from the agentic review and CI pipeline (§1.18 documents the two-lens security reviewer orchestrator: vendored breadth prompt + repo-specific narrow prompt + deterministic merger that caps + dedupes findings)
 - Setup/config specs:
-  - [Model Tiers](../setup/model-tiers.json) - Repo metadata mapping expensive, medium, and cheap model tiers used by validation and app startup
+  - [Model Tiers](../setup/model-tiers.json) - Repo metadata mapping expensive, medium, cheap, and reminder model tiers used by validation and app startup
 - AI Prompts (per-intent):
   - [Shared](ai-prompts/shared.md) - Base prompt, intent dispatch, user preferences context, output handling (entry point)
   - [Intake](ai-prompts/intake.md) - Task intake: inference rules, sub-task generation, reminder detection

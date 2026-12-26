@@ -27,6 +27,7 @@ REMINDER PERSISTENCE uses the outbox state machine; the reminder worker (APSched
 """
 from __future__ import annotations
 
+import asyncio
 import json
 import re
 from collections.abc import Mapping
@@ -138,6 +139,8 @@ async def intake_node(state: State) -> dict[str, Any]:
         response_text = str(response.content).strip()
 
         parsed = _parse_intake_response(response_text)
+        if parsed is None:
+            parsed = await _retry_intake(model, messages, response_text)
 
         if parsed is None:
             # Unparseable model output (e.g. truncated mid-JSON). Do not fake a
@@ -881,11 +884,48 @@ def _deadlines_match(a: datetime, b: datetime) -> bool:
     return abs((a.astimezone(UTC) - b.astimezone(UTC)).total_seconds()) <= 1
 
 
+_INTAKE_ACTIONS = frozenset({"save", "clarify", "already_done"})
+_INTAKE_RETRY_TIMEOUT_SECONDS = 40.0
+_INTAKE_RETRY_REQUEST = (
+    "That was not one of the JSON objects under Output Format. You have no tools. "
+    "Reply again with exactly one of those objects and nothing else."
+)
+
+
+async def _retry_intake(
+    model: Any, messages: list[Any], bad_response: str
+) -> dict[str, Any] | None:
+    """Ask once more after an unusable answer. None when that fails too.
+
+    Time-boxed because the model host serves one request at a time. Any failure
+    here returns None so the caller still captures the user's words.
+    """
+    from langchain_core.messages import AIMessage, HumanMessage
+
+    log.warning("intake_node.format_retry")
+    try:
+        response = await asyncio.wait_for(
+            model.ainvoke(
+                [
+                    *messages,
+                    AIMessage(content=bad_response[:500]),
+                    HumanMessage(content=_INTAKE_RETRY_REQUEST),
+                ]
+            ),
+            timeout=_INTAKE_RETRY_TIMEOUT_SECONDS,
+        )
+    except Exception as exc:
+        log.warning("intake_node.format_retry_unanswered", error_type=type(exc).__name__)
+        return None
+    return _parse_intake_response(str(response.content).strip())
+
+
 def _parse_intake_response(response_text: str) -> dict[str, Any] | None:
     """Extract JSON from an LLM intake response.
 
     Returns None when no JSON object can be parsed — e.g. the response was
-    truncated at the output-token ceiling, or the model returned prose. The
+    truncated at the output-token ceiling, or the model returned prose — and when
+    the object carries no known `action`, such as an invented tool call. The
     caller MUST treat None as a parse failure, never as a non-reminder task: a
     fabricated default here would let a dropped reminder masquerade as a
     confirmed plain task (the exact bug this guards against).
@@ -894,9 +934,9 @@ def _parse_intake_response(response_text: str) -> dict[str, Any] | None:
     if json_match:
         try:
             loaded = json.loads(json_match.group())
-            if isinstance(loaded, dict):
+            if isinstance(loaded, dict) and loaded.get("action") in _INTAKE_ACTIONS:
                 return cast(dict[str, Any], loaded)
-        except json.JSONDecodeError:
+        except (json.JSONDecodeError, TypeError):
             pass
 
     return None

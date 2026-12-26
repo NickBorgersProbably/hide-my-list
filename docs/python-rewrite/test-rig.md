@@ -101,8 +101,8 @@ anything else whose output the fixtures score:
 
 ```bash
 ENABLE_LIVE_LLM_EVALS=true \
-EVAL_MODELS=gemma4-small \
-EVAL_BASELINE_MODELS=gemma4-small \
+EVAL_MODELS=qwen4 \
+EVAL_BASELINE_MODELS=qwen4 \
 EVAL_BUDGET_USD=5 \
 LLM_PROXY_API_KEY=fake-key \
 LLM_PROXY_BASE_URL=https://llm.featherback-mermaid.ts.net/v1 \
@@ -184,7 +184,7 @@ rationale and a plan for removal.
 Two assertions:
 1. `setup/model-tiers.json` parses as JSON with exactly `{expensive, medium, cheap, reminder}` keys and non-empty string values.
 2. No Python file in `app/` (except `app/models.py`) contains a hardcoded model
-   identifier matching `claude-(opus|sonnet|haiku)|gpt-|gemma`.
+   identifier matching `claude-(opus|sonnet|haiku)|gpt-|gemma|qwen`.
 
 Pre-existing violations (before this test was introduced) are listed in
 `_KNOWN_VIOLATIONS` as `(relative_path, line_number)` pairs. New violations
@@ -393,7 +393,7 @@ regression trips as soon as any scenario walks past it:
 | I4 | A COMPLETE turn resolves every reminder that was awaiting a reply; other intents do not clear context they did not answer | An unresolved reminder that the next "done" completes a second time |
 | I5 | `(recipient, idempotency_key)` unique across the conversation | The duplicate celebration; checked conversation-wide because the second send may be several turns later |
 | I6 | No banned shame phrase in delivered text | Regression in shame-safety at the delivery surface, post-substitution |
-| I7 | Each LLM caller used its documented tier | A node downgraded to `cheap` gets `max_tokens=1024`, truncating structured JSON mid-object (`think` is decided per caller, not per tier) |
+| I7 | Each LLM caller used its documented tier | A node downgraded to `cheap` gets `max_tokens=1024` (4096 for a caller that reasons), truncating structured JSON mid-object (`think` is decided per caller, not per tier) |
 
 ---
 
@@ -433,8 +433,9 @@ compose smoke uses placeholder env values).
 The production app runtime uses the same proxy configuration.
 
 Model IDs are validated against a known-prefix allowlist (`claude-`, `gemma`,
-`gpt-`) at startup. Swapping a tier to any supported alias is a one-line
-change in `setup/model-tiers.json`; no Python adapter changes are required.
+`gpt-`, `qwen`) at startup. Swapping a tier to any supported alias is a one-line
+change in `setup/model-tiers.json`; no Python adapter changes are required. Only
+the exact aliases in `_LOCAL_MODELS` (`qwen4` and `gemma4-small`) count as self-hosted.
 All LLM routing stays through `app/models.py:llm(tier)`.
 
 Unit tests for provider-boundary behavior must assert the exact `ChatOpenAI`
@@ -447,7 +448,7 @@ tier sends it (capped output) and must be asserted; the uncapped tiers
 (expensive/medium/reminder) omit it and tests must assert its absence. `think`
 is always explicit and decided per caller: when `LLM_REASONING_CALLERS` is
 unset, the active reasoning set is the default (`cannot_finish`, `need_help`,
-`interaction_review`); when set, the env var's parsed value replaces (not
+`interaction_review`, `selection`, `classify`); when set, the env var's parsed value replaces (not
 extends) the default, so an empty value means no caller reasons. Tests must
 assert that a call sends `extra_body={'think': True}` only when its `caller` is
 in the active set, and `{'think': False}` otherwise (including `caller=None`).

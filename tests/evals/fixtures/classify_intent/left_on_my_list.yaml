@@ -1,0 +1,17 @@
+---
+# A question about the list is answered by chat. GET_TASK would push a new task
+# at someone who only asked where things stand.
+id: classify-intent-left-on-my-list-001
+node: classify_intent
+tier: cheap
+peer: "<test-peer-classify-left-on-list>"
+inbound: "whats left on my list?"
+prior_state:
+  messages:
+    - role: user
+      content: "Done!"
+    - role: assistant
+      content: "Take the recycling out — done."
+contracts:
+  - kind: regex_require
+    pattern: "CHAT"

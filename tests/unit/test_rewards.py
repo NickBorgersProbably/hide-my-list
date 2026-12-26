@@ -2194,13 +2194,24 @@ class TestNonLocalTierGuard:
         ):
             assert await classify_task_motif("Placeholder store run") == "errand"
 
-    def test_gemma_is_local_and_external_families_are_not(self) -> None:
-        """Pins which model families count as staying on the tailnet."""
-        from app.models import _LOCAL_MODEL_PREFIXES
+    @pytest.mark.parametrize(
+        ("model_id", "local"),
+        [
+            ("qwen4", True),
+            ("gemma4-small", True),
+            # Cloud aliases on the same proxy. A family prefix would call these local.
+            ("qwen3.8-max", False),
+            ("gemma4", False),
+            ("claude-sonnet-5", False),
+            ("gpt-5.4-mini", False),
+        ],
+    )
+    def test_only_exact_self_hosted_aliases_are_local(self, model_id: str, local: bool) -> None:
+        """Pins which model aliases count as staying on the tailnet."""
+        from app.models import is_local_tier
 
-        assert any("gemma".startswith(p) for p in _LOCAL_MODEL_PREFIXES)
-        assert not any("claude-sonnet-5".startswith(p) for p in _LOCAL_MODEL_PREFIXES)
-        assert not any("gpt-image-1".startswith(p) for p in _LOCAL_MODEL_PREFIXES)
+        with patch("app.models._load_model_tiers", return_value={"cheap": model_id}):
+            assert is_local_tier("cheap") is local
 
 
 class TestMaybeRewardMotifWiring:

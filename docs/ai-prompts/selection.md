@@ -171,10 +171,9 @@ initiation moment without offering a long task to someone who has only a few
 minutes. Conversation history stays out of this prompt: an earlier turn's "2
 hours" or "feeling sharp" may no longer be true, and every extra line
 lengthens the call, so the prompt wording stays short. Selection runs with
-model reasoning off by default: the rules above are direct enough to apply
-without a hidden chain of thought, and a reasoning turn on the single-slot
-model host runs into the proxy's per-request timeout. Operators can enable
-reasoning for selection by including `selection` in `LLM_REASONING_CALLERS`
+model reasoning on by default: without it, `qwen4` misapplies the scoring and
+offers a longer task when no time is stated. A call takes about 5 to 30 s.
+Operators can turn it off by leaving `selection` out of `LLM_REASONING_CALLERS`
 (the env var replaces the default set, not extends it).
 
 ### Unknown Selection Guard

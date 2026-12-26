@@ -270,10 +270,18 @@ bookkeeping in the confirmation.
 
 ## Duplicate Task Detection
 
-Before creating a normal task, intake checks open non-reminder tasks for a
-near-duplicate of the proposed title. The check is internal and fail-open:
-Notion errors, model errors, timeouts, ambiguous matches, and unparseable
-responses all fall through to creating the task.
+After the intake model returns a normal save object and before creating a normal
+task, the application checks open non-reminder tasks for a near-duplicate of the
+proposed title. The check is internal and fail-open: Notion errors, model errors,
+timeouts, ambiguous matches, and unparseable responses all fall through to
+creating the task.
+
+The intake prompt tells the model that the application does this and that it has
+no tools. An answer without a known `action`, such as an invented tool call, is
+never saved as a task: the node asks once more (40 s limit), then falls back to
+capturing the user's own words.
+When the user asks whether something is already on the list, the model returns the
+normal save object and the application's check answers.
 
 The guard uses a two-stage process:
 

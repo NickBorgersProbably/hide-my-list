@@ -7,7 +7,14 @@ The user rejected the suggested task. Understand why and find an alternative —
 REJECTED TASK: {{ task_title | default('the suggested task') }}
 USER'S REASON: "{{ rejection_reason | default('') }}"
 REMAINING TASKS: {{ remaining_tasks_json | default('[]') }}
-USER CONTEXT: {{ available_minutes | default(30) }} minutes, {{ mood | default('neutral') }} mood
+AVAILABLE TIME: {{ time_context | default('not stated') }}
+MOOD: {{ mood | default('not stated') }}
+
+Time or mood that is "not stated" excludes nothing: a longer task is still a
+fine alternative. Take a limit from USER'S REASON when it gives one ("too long",
+"only 10 minutes"). When REMAINING TASKS holds a task that fits and no exit ramp
+below applies, always offer one. Set `alternative_task_id` to null only when
+nothing fits, and then do not describe the tasks that remain.
 
 ### Prior Conversation and Recent Tasks (Untrusted Reference Data)
 

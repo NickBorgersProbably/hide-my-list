@@ -63,6 +63,9 @@ def _without_orphan_token(user_message: str) -> str:
     remainder = " ".join(s for s in sentences if TASK_TOKEN not in s).strip()
     return remainder or NO_ALTERNATIVE_BODY
 
+_NOT_STATED = "not stated"
+
+
 async def rejection_node(state: State) -> dict[str, Any]:
     """REJECT handler: classify rejection and suggest alternative."""
     peer = state.get("peer", "")
@@ -88,8 +91,12 @@ async def rejection_node(state: State) -> dict[str, Any]:
         from app.prompts.loader import render_with_defaults
         from app.tools import notion
         active_task = state.get("active_task")
-        available_minutes = state.get("available_minutes") or 30
-        mood = state.get("mood") or "neutral"
+        # Unknown time or mood is shown as "not stated". A made-up 30 minutes
+        # would rule out every longer task the user never excluded.
+        available_minutes = state.get("available_minutes")
+        time_context = f"{available_minutes} minutes" if available_minutes else _NOT_STATED
+        mood = state.get("mood") or _NOT_STATED
+        already_declined = _streak_page_ids(state.get("recent_tasks"), now=datetime.now(UTC))
 
         stored_title = (active_task.get("title") or "").strip() if active_task else ""
         rejected_page_id = active_task.get("page_id", "") if active_task else ""
@@ -121,7 +128,7 @@ async def rejection_node(state: State) -> dict[str, Any]:
                 "time_estimate": _extract_number(t.get("properties", {}), "Time Estimate (min)", 30),
             }
             for t in tasks
-            if t.get("id", "") != rejected_page_id
+            if t.get("id", "") != rejected_page_id and t.get("id", "") not in already_declined
         ]
 
         # Load rejection prompt
@@ -131,7 +138,7 @@ async def rejection_node(state: State) -> dict[str, Any]:
                 "task_title": task_title,
                 "rejection_reason": incoming,
                 "remaining_tasks_json": json.dumps(remaining[:10], indent=2),
-                "available_minutes": available_minutes,
+                "time_context": time_context,
                 "mood": mood,
                 "conversation_history": render_history(state.get("messages")),
                 "recent_tasks": render_recent_tasks(
@@ -143,8 +150,8 @@ async def rejection_node(state: State) -> dict[str, Any]:
                 "task_title": "the suggested task",
                 "rejection_reason": "",
                 "remaining_tasks_json": "[]",
-                "available_minutes": 30,
-                "mood": "neutral",
+                "time_context": _NOT_STATED,
+                "mood": _NOT_STATED,
                 "conversation_history": "No prior context.",
                 "recent_tasks": "None yet.",
                 "rejection_streak": 1,
@@ -174,6 +181,9 @@ async def rejection_node(state: State) -> dict[str, Any]:
                 had_alternative_id=bool(alternative_id),
             )
             user_message = _without_orphan_token(user_message)
+            alternative_id = None
+        else:
+            # An id that names no listed task is not an offer.
             alternative_id = None
 
         # Update rejection count in Notion
@@ -323,8 +333,28 @@ def _consecutive_rejection_count(
     different sitting, not part of this run. The caller adds 1 for the
     rejection this turn is currently handling.
     """
+    return len(_streak_entries(recent_tasks, now=now))
+
+
+def _streak_page_ids(
+    recent_tasks: Iterable[object] | None, *, now: datetime | None = None
+) -> set[str]:
+    """Pages declined in the current run of rejections.
+
+    They are not offered again. The ledger keeps one event per page, so offering
+    one again would also overwrite its `rejected` entry and hold the streak
+    below the exit ramp.
+    """
+    ids = (entry.get("page_id") for entry in _streak_entries(recent_tasks, now=now))
+    return {page_id for page_id in ids if isinstance(page_id, str) and page_id}
+
+
+def _streak_entries(
+    recent_tasks: Iterable[object] | None, *, now: datetime | None = None
+) -> list[dict[str, Any]]:
+    """The `rejected` ledger entries of the current run, newest first."""
     reference = now or datetime.now(UTC)
-    count = 0
+    entries: list[dict[str, Any]] = []
     for raw in recent_tasks or []:
         if not isinstance(raw, dict):
             continue
@@ -335,10 +365,10 @@ def _consecutive_rejection_count(
             at = _parse_entry_at(raw.get("at"))
             if at is not None and reference - at > _REJECTION_STREAK_FRESHNESS:
                 break
-            count += 1
+            entries.append(raw)
             continue
         break
-    return count
+    return entries
 
 
 def _parse_entry_at(value: object) -> datetime | None:

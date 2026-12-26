@@ -142,6 +142,10 @@ Rules:
   something not on the list. "I also paid the bill" reports a finished thing;
   it never asks to add one.
 - A question about which task was meant ("what task?") is CHAT.
+- A question about the list itself (what is on it, what is left, what got done) is
+  CHAT. GET_TASK asks for something to do now.
+- Asking for another task instead of the current one is REJECT, even when the user
+  says the current one is hard. CANNOT_FINISH keeps the task and says it is too big.
 - Accepting a suggestion ("sure", "ok let's do it") is CHAT, not GET_TASK or
   ADD_TASK: the suggested task is already theirs.
 - When awaiting clarification is yes, ADD_TASK needs both: the user says the
@@ -158,10 +162,13 @@ Examples:
 "I also paid the gas bill!" → COMPLETE
 "finished that one too" → COMPLETE
 "Not that one" → REJECT
+"this turned into a mess, got anything different?" → REJECT
 "This is too big" → CANNOT_FINISH
 "How do I start?" → NEED_HELP
 "Hello" → CHAT
 "What task?" → CHAT
+"what do I still have on there?" → CHAT
+"what should I do next?" → GET_TASK
 "sure" (right after the assistant suggested a task) → CHAT
 "ok let's do it" (right after the assistant suggested a task) → CHAT
 "the first one" (awaiting clarification: yes) → COMPLETE
@@ -346,9 +353,8 @@ def _resolve_with_negative_answer(
 async def classify_intent(state: State) -> dict[str, Any]:
     """Classify the incoming message intent using an LLM.
 
-    Uses the cheap tier. Reasoning is off by default: `classify` is absent
-    from the default reasoning caller set; `LLM_REASONING_CALLERS` can
-    override that. Defaults low-confidence to CHAT as a prompt-injection
+    Uses the cheap tier. Reasoning is on by default: `classify` is in the
+    default reasoning caller set; `LLM_REASONING_CALLERS` can override that. Defaults low-confidence to CHAT as a prompt-injection
     mitigation.
     """
     incoming = state.get("incoming", "").strip()
@@ -422,6 +428,10 @@ async def classify_intent(state: State) -> dict[str, Any]:
             if word_clean in valid_intents:
                 classified = word_clean
                 break
+        else:
+            # CHAT here is a default, not the model's choice (e.g. reasoning used
+            # up the output budget). Length only: the text can echo the user.
+            log.warning("classify_intent.no_label", response_length=len(raw))
 
         # CHECK_IN must never be inferred from user messages
         if classified == "CHECK_IN":

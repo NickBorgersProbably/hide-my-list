@@ -21,24 +21,24 @@ def test_model_tiers_json_exists() -> None:
     assert not missing, f"model-tiers.json missing tiers: {sorted(missing)}"
 
 
-def test_all_tiers_have_known_model_id_prefix() -> None:
-    """All model IDs in model-tiers.json must use a known provider prefix.
+def test_all_tiers_have_known_model_id() -> None:
+    """All model IDs in model-tiers.json must be a local alias or a known provider's.
 
-    The allowlist mirrors app.models._VALID_MODEL_PREFIXES — the proxy is the
+    The allowlist mirrors app.models — the proxy is the
     source of truth for which aliases actually resolve; this check only catches
     typos at startup. Importing the constant keeps the two in lockstep.
     """
     import json
 
-    from app.models import _VALID_MODEL_PREFIXES
+    from app.models import _LOCAL_MODELS, _VALID_MODEL_PREFIXES
     tiers_path = Path(__file__).parent.parent.parent / "setup" / "model-tiers.json"
     data = json.loads(tiers_path.read_text(encoding="utf-8"))
 
     for tier, model_id in data.items():
         if tier in {"expensive", "medium", "cheap", "reminder"}:
-            assert any(model_id.startswith(p) for p in _VALID_MODEL_PREFIXES), (
-                f"Tier '{tier}' model '{model_id}' must start with one of "
-                f"{_VALID_MODEL_PREFIXES}"
+            assert model_id in _LOCAL_MODELS or model_id.startswith(_VALID_MODEL_PREFIXES), (
+                f"Tier '{tier}' model '{model_id}' must be one of {sorted(_LOCAL_MODELS)} "
+                f"or start with one of {_VALID_MODEL_PREFIXES}"
             )
 
 
@@ -176,7 +176,7 @@ def test_llm_constructs_chatopenai_with_expected_kwargs() -> None:
 def test_max_tokens_per_tier() -> None:
     """Tiers control model aliases and output caps; caller plus LLM_REASONING_CALLERS controls think.
 
-    The output-token cap was a Claude-era default that truncated gemma4-small's
+    The output-token cap was a Claude-era default that truncated the local model's
     think+structured-JSON intake output. Non-cheap tiers (medium/expensive/reminder)
     send no cap so structured-JSON output is never truncated; cheap (intent classifier)
     only emits a label and keeps a small cap.
@@ -261,7 +261,7 @@ def _llm_env() -> dict[str, str]:
 
 def test_think_is_explicit_and_off_unless_the_caller_reasons_by_default() -> None:
     """Every call sends extra_body={'think': <bool>}; only the default reasoning
-    callers (cannot_finish, need_help, interaction_review) get True when
+    callers (cannot_finish, need_help, interaction_review, selection, classify) get True when
     LLM_REASONING_CALLERS is unset.
 
     The proxy forwards `think` to Ollama. Reasoning turns spend thousands of
@@ -274,13 +274,13 @@ def test_think_is_explicit_and_off_unless_the_caller_reasons_by_default() -> Non
 
     with patch.dict(os.environ, _llm_env(), clear=True):
         for tier in ("cheap", "medium", "expensive", "reminder"):
-            for caller in ("intake", "chat", "classify", "rejection", "selection", None):
+            for caller in ("intake", "chat", "rejection", None):
                 bound = models_module.llm(tier, caller=caller).bound  # unwrap RunnableBinding
                 assert getattr(bound, "extra_body", None) == {"think": False}, (
                     f"{tier}/{caller} must send think=false; "
                     f"got extra_body={getattr(bound, 'extra_body', None)!r}"
                 )
-        for caller in ("cannot_finish", "need_help", "interaction_review"):
+        for caller in ("cannot_finish", "need_help", "interaction_review", "selection", "classify"):
             assert models_module.llm("medium", caller=caller).bound.extra_body == {"think": True}
 
     models_module._load_model_tiers.cache_clear()
@@ -319,5 +319,18 @@ def test_invalid_tier_raises_value_error() -> None:
     with patch.dict(os.environ, env, clear=True):
         with pytest.raises(ValueError, match="Unknown model tier"):
             models_module.llm("nonexistent_tier")  # type: ignore[arg-type]
+
+    models_module._load_model_tiers.cache_clear()
+
+
+def test_a_reasoning_call_on_the_capped_tier_gets_room_for_its_label() -> None:
+    """The proxy counts reasoning against max_tokens, so the classifier's cap is raised."""
+    from app import models as models_module
+    models_module._load_model_tiers.cache_clear()
+
+    with patch.dict(os.environ, _llm_env(), clear=True):
+        assert models_module.llm("cheap", caller="classify").bound.max_tokens == 1024 + 3072
+        assert models_module.llm("cheap", caller="reward_motif").bound.max_tokens == 1024
+        assert models_module.llm("medium", caller="need_help").bound.max_tokens is None
 
     models_module._load_model_tiers.cache_clear()
