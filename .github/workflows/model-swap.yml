@@ -33,7 +33,7 @@ on:
 
 concurrency:
   # Shared across every workflow that drives the homelab LLM proxy
-  # (nightly-evals, model-swap, e2e) — the host holds one Gemma model in RAM at
+  # (nightly-evals, model-swap, e2e) — the host holds one large model in RAM at
   # a time, so concurrent runs thrash the cache and skew each other's latency.
   group: homelab-llm-serial
   cancel-in-progress: false

@@ -38,7 +38,7 @@ on:
         type: string
 
 # Shared with nightly-evals and model-swap: app/models.py records that the LLM
-# host can hold only one Gemma model in RAM at a time, so two workflows hitting
+# host can hold only one large model in RAM at a time, so two workflows hitting
 # the proxy at once thrash the model cache and corrupt each other's latency.
 # cancel-in-progress stays false — a cancelled run mid-turn leaves rows behind.
 concurrency:
