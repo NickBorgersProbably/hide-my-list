@@ -25,8 +25,9 @@ without reasoning. Intake, selection, and every other call run think=off
 the node sends the user's message as the human turn and the prompt says a
 "not stated" time or mood never means nothing fits).
 
-PR #695 turned reasoning back on for selection when the model changed to
-`qwen4`, which needs it to apply the scoring and answers in 5 to 30 s.
+PR #695 turned reasoning on for selection and the intent classifier when the
+model changed to `qwen4`, which needs it for both. Selection answers in 5 to
+30 s and the classifier in 1 to 2 s.
 `LLM_REASONING_CALLERS` replaces the default set per deployment; an empty
 value turns reasoning off everywhere.
 

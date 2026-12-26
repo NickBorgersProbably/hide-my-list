@@ -261,7 +261,7 @@ def _llm_env() -> dict[str, str]:
 
 def test_think_is_explicit_and_off_unless_the_caller_reasons_by_default() -> None:
     """Every call sends extra_body={'think': <bool>}; only the default reasoning
-    callers (cannot_finish, need_help, interaction_review, selection) get True when
+    callers (cannot_finish, need_help, interaction_review, selection, classify) get True when
     LLM_REASONING_CALLERS is unset.
 
     The proxy forwards `think` to Ollama. Reasoning turns spend thousands of
@@ -274,13 +274,13 @@ def test_think_is_explicit_and_off_unless_the_caller_reasons_by_default() -> Non
 
     with patch.dict(os.environ, _llm_env(), clear=True):
         for tier in ("cheap", "medium", "expensive", "reminder"):
-            for caller in ("intake", "chat", "classify", "rejection", None):
+            for caller in ("intake", "chat", "rejection", None):
                 bound = models_module.llm(tier, caller=caller).bound  # unwrap RunnableBinding
                 assert getattr(bound, "extra_body", None) == {"think": False}, (
                     f"{tier}/{caller} must send think=false; "
                     f"got extra_body={getattr(bound, 'extra_body', None)!r}"
                 )
-        for caller in ("cannot_finish", "need_help", "interaction_review", "selection"):
+        for caller in ("cannot_finish", "need_help", "interaction_review", "selection", "classify"):
             assert models_module.llm("medium", caller=caller).bound.extra_body == {"think": True}
 
     models_module._load_model_tiers.cache_clear()

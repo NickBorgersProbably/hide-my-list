@@ -21,9 +21,10 @@ turn (47–103 s observed) and a single long chain of thought timed out the turn
 and queued every conversation behind it. Think-off intake lands in ~12 s with
 no eval regression. cannot_finish, need_help and selection lose accuracy
 without reasoning (measured on the eval suite; selection on qwen4 picks a
-longer task when no time is stated, and takes ~5-30 s with reasoning), and
-interaction_review misreads its verdict enum, so those four keep it by
-default; the review runs in the background after the reply, so its latency
+longer task when no time is stated, and takes ~5-30 s with reasoning).
+classify on qwen4 reads some reports of finished work as CHAT without
+reasoning, and takes ~1-2 s with it. interaction_review misreads its verdict
+enum. Those five reason by default; the review runs in the background after the reply, so its latency
 never reaches the user.
 LLM_REASONING_CALLERS (comma-separated caller names) replaces that default for
 a deployment; an empty value turns reasoning off everywhere.
@@ -102,7 +103,7 @@ _LOCAL_MODELS: frozenset[str] = frozenset({"qwen4"})
 # backend; every call sends the flag explicitly so the backend default never
 # decides. Names are the `caller` values passed to llm().
 _DEFAULT_REASONING_CALLERS: frozenset[str] = frozenset(
-    {"cannot_finish", "need_help", "interaction_review", "selection"}
+    {"cannot_finish", "need_help", "interaction_review", "selection", "classify"}
 )
 _REASONING_CALLERS_ENV = "LLM_REASONING_CALLERS"
 

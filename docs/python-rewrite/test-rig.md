@@ -448,7 +448,7 @@ tier sends it (capped output) and must be asserted; the uncapped tiers
 (expensive/medium/reminder) omit it and tests must assert its absence. `think`
 is always explicit and decided per caller: when `LLM_REASONING_CALLERS` is
 unset, the active reasoning set is the default (`cannot_finish`, `need_help`,
-`interaction_review`, `selection`); when set, the env var's parsed value replaces (not
+`interaction_review`, `selection`, `classify`); when set, the env var's parsed value replaces (not
 extends) the default, so an empty value means no caller reasons. Tests must
 assert that a call sends `extra_body={'think': True}` only when its `caller` is
 in the active set, and `{'think': False}` otherwise (including `caller=None`).

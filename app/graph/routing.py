@@ -346,9 +346,8 @@ def _resolve_with_negative_answer(
 async def classify_intent(state: State) -> dict[str, Any]:
     """Classify the incoming message intent using an LLM.
 
-    Uses the cheap tier. Reasoning is off by default: `classify` is absent
-    from the default reasoning caller set; `LLM_REASONING_CALLERS` can
-    override that. Defaults low-confidence to CHAT as a prompt-injection
+    Uses the cheap tier. Reasoning is on by default: `classify` is in the
+    default reasoning caller set; `LLM_REASONING_CALLERS` can override that. Defaults low-confidence to CHAT as a prompt-injection
     mitigation.
     """
     incoming = state.get("incoming", "").strip()

@@ -12,8 +12,8 @@ from unittest.mock import patch
 import pytest
 
 _TIERS = ("cheap", "medium", "expensive", "reminder")
-_OFF_CALLERS = ("intake", "chat", "rejection", "check_in", "complete_title_match", "classify", None)
-_ON_CALLERS = ("cannot_finish", "need_help", "interaction_review", "selection")
+_OFF_CALLERS = ("intake", "chat", "rejection", "check_in", "complete_title_match", None)
+_ON_CALLERS = ("cannot_finish", "need_help", "interaction_review", "selection", "classify")
 
 
 def _env(reasoning_callers: str | None) -> dict[str, str]:
