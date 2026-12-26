@@ -9,7 +9,7 @@ Usage:
 
 Optional env vars:
     PERF_MODELS   Comma-separated LiteLLM aliases (defaults to tier values from
-                  setup/model-tiers.json). E.g. "claude-haiku-4-5,gemma4-small".
+                  setup/model-tiers.json). E.g. "claude-haiku-4-5,qwen4".
     PERF_RUNS_N   Number of runs per prompt per model (default 3).
     PERF_RUNS_DIR Output directory for JSON + Markdown reports
                   (default tests/perf/runs/).

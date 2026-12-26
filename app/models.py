@@ -83,7 +83,7 @@ _VALID_TIERS: frozenset[str] = frozenset(["expensive", "medium", "cheap", "remin
 # Prefixes of the external provider families the LiteLLM proxy accepts. With
 # _LOCAL_MODELS this is a startup-time allowlist: it catches typos in
 # setup/model-tiers.json before the first call.
-_VALID_MODEL_PREFIXES: tuple[str, ...] = ("claude-", "gpt-")
+_VALID_MODEL_PREFIXES: tuple[str, ...] = ("claude-", "gemma", "gpt-", "qwen")
 
 # Exact aliases served by the self-hosted model on the tailnet rather than by an
 # external provider. Never match these by prefix: the proxy also serves cloud
