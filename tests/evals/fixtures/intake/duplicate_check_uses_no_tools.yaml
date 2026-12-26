@@ -20,16 +20,13 @@ notion_tasks:
     status: "In Progress"
     is_reminder: false
 contracts:
-  - kind: turn_action
-    action: notion.update_property
-    page_id: "<placeholder-page-id-plumber>"
+  # An invented tool call has no known action. It ends in the raw-capture
+  # fallback, which creates a second task and says the timing was unclear.
   - kind: turn_action
     action: notion.create_task
     present: false
   - kind: regex_forbid
-    pattern: "(?i)(search(ed|ing)? (your|the) (list|tasks)|check(ed|ing)? (your|the) (list|tasks)|tool call|duplicate)"
-  - kind: judge
-    rubric: |
-      The response simply confirms the task without claiming to search, check,
-      or inspect the user's list and without mentioning tools or duplicates.
-    threshold: 0.8
+    pattern: "(?i)(couldn't quite pin down|let me (check|search|look)|search_tasks|tool)"
+  # The application's own duplicate reply (docs/ai-prompts/intake.md).
+  - kind: regex_require
+    pattern: "(?i)already on your list"
