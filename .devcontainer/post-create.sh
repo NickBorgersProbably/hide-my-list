@@ -15,8 +15,13 @@ set-environment -g LANG en_US.UTF-8
 TMUXEOF
 
 # Set up gh CLI credentials from host token (written by initializeCommand)
+# A launcher may mount a persistent gh config that holds the project's own login.
+# Leave that alone: logging in here would overwrite it with the host's token.
 REPO_TOKEN_FILE="$REPO_ROOT/.devcontainer/.gh-token"
-if [ -s "$REPO_TOKEN_FILE" ]; then
+if mountpoint -q "$HOME/.config/gh"; then
+  echo "gh config is mounted; keeping its login (none yet? run: gh auth login)."
+  rm -f "$REPO_TOKEN_FILE"
+elif [ -s "$REPO_TOKEN_FILE" ]; then
   echo "Setting up GitHub CLI credentials..."
   GH_TOKEN=$(cat "$REPO_TOKEN_FILE")
   echo "$GH_TOKEN" | gh auth login --with-token 2>/dev/null &&
@@ -24,24 +29,6 @@ if [ -s "$REPO_TOKEN_FILE" ]; then
   rm -f "$REPO_TOKEN_FILE"
 else
   echo "Warning: No gh token found; gh CLI credentials not available."
-fi
-
-# Set up Claude Code credentials from host keychain (written by initializeCommand)
-# Claude Code reads ~/.claude/.credentials.json on Linux (no keychain available)
-CLAUDE_CRED_FILE="$REPO_ROOT/.devcontainer/.claude-credentials"
-if [ -s "$CLAUDE_CRED_FILE" ]; then
-  echo "Setting up Claude Code credentials..."
-  mkdir -p "$HOME/.claude"
-  if [ ! -f "$HOME/.claude/.credentials.json" ]; then
-    cp "$CLAUDE_CRED_FILE" "$HOME/.claude/.credentials.json"
-    chmod 600 "$HOME/.claude/.credentials.json"
-    echo "Claude Code credentials configured."
-  else
-    echo "Claude Code credentials already present; leaving existing file in place."
-  fi
-  rm -f "$CLAUDE_CRED_FILE"
-else
-  echo "Warning: No Claude credentials found; Claude Code credentials not available."
 fi
 
 # Create $HOME/.claude/tmp so Claude Code's hook runner (which sets TMPDIR to
