@@ -2197,8 +2197,9 @@ class TestNonLocalTierGuard:
     @pytest.mark.parametrize(
         ("model_id", "local"),
         [
-            ("qwen4", True),
-            ("gemma4-small", True),
+            ("qwen4-4bit", True),
+            ("qwen4", False),  # old alias, retired 2026-12-30
+            ("gemma4-small", False),  # retired
             # Cloud aliases on the same proxy. A family prefix would call these local.
             ("qwen3.8-max", False),
             ("gemma4", False),

@@ -5,14 +5,14 @@ a single llm(tier) factory function. Validates model IDs at startup.
 
 Tiers (model alias resolves via setup/model-tiers.json; per-tier output caps
 are set here):
-  expensive -> qwen4, uncapped (GET_TASK scoring)
-  medium    -> qwen4, uncapped (user-facing replies + intake's
+  expensive -> qwen4-4bit, uncapped (GET_TASK scoring)
+  medium    -> qwen4-4bit, uncapped (user-facing replies + intake's
                                         structured JSON)
-  cheap     -> qwen4, max_tokens=1024 (capped short-output work:
+  cheap     -> qwen4-4bit, max_tokens=1024 (capped short-output work:
                                                intent classification, reward
                                                motif, intake dedup, completion
                                                title match, theme evolution)
-  reminder  -> qwen4, uncapped (reminder cron; currently no caller)
+  reminder  -> qwen4-4bit, uncapped (reminder cron; currently no caller)
 
 Reasoning ("think") is decided per caller, not per tier. The model host serves
 one request at a time and the proxy in front of it gives up on any single
@@ -20,9 +20,9 @@ request after 110 s; with think on, intake spent 2k–4k tokens reasoning per
 turn (47–103 s observed) and a single long chain of thought timed out the turn
 and queued every conversation behind it. Think-off intake lands in ~12 s with
 no eval regression. cannot_finish, need_help and selection lose accuracy
-without reasoning (measured on the eval suite; selection on qwen4 picks a
+without reasoning (measured on the eval suite; selection on qwen4-4bit picks a
 longer task when no time is stated, and takes ~5-30 s with reasoning).
-classify on qwen4 reads some reports of finished work as CHAT without
+classify on qwen4-4bit reads some reports of finished work as CHAT without
 reasoning, and takes ~1-2 s with it. interaction_review misreads its verdict
 enum. Those five reason by default; the review runs in the background after the reply, so its latency
 never reaches the user.
@@ -96,8 +96,7 @@ _VALID_MODEL_PREFIXES: tuple[str, ...] = ("claude-", "gemma", "gpt-", "qwen")
 # has been swapped to an external provider. setup/model-tiers.json is editable
 # without touching call sites, so a privacy promise made in prose is only worth
 # as much as the check that enforces it — see is_local_tier().
-# gemma4-small, the earlier default, stays listed so a rollback keeps working.
-_LOCAL_MODELS: frozenset[str] = frozenset({"qwen4", "gemma4-small"})
+_LOCAL_MODELS: frozenset[str] = frozenset({"qwen4-4bit"})
 
 # Callers that run with reasoning ("think") on unless LLM_REASONING_CALLERS
 # says otherwise. The proxy passes `think` straight through to the Ollama

@@ -1,6 +1,6 @@
 {
-  "expensive": "qwen4",
-  "medium": "qwen4",
-  "cheap": "qwen4",
-  "reminder": "qwen4"
+  "expensive": "qwen4-4bit",
+  "medium": "qwen4-4bit",
+  "cheap": "qwen4-4bit",
+  "reminder": "qwen4-4bit"
 }

@@ -50,7 +50,7 @@ To run pytest directly instead:
 ```bash
 ENABLE_E2E_CONVERSATIONS=true \
 DATABASE_URL=postgresql://hml:hml@localhost:5432/hml \
-LLM_PROXY_BASE_URL=https://llm.featherback-mermaid.ts.net/v1 \
+LLM_PROXY_BASE_URL=https://llm-cloud.featherback-mermaid.ts.net/v1 \
 LLM_PROXY_API_KEY=fake-key \
 SIGNAL_ACCOUNT=+15550009999 \
 REWARD_ARTIFACTS_DIR=/tmp/hml-reward-artifacts \

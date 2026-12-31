@@ -4,7 +4,7 @@
 
 ## Bug Story
 
-The intake prompt described the duplicate check the application runs. `qwen4`
+The intake prompt described the duplicate check the application runs. `qwen4-4bit`
 sometimes tried to run it, and answered with an invented tool call instead of an
 intake object. The JSON parsed, but it had no `action`. The node treated every
 action it did not know as a save, so it stored a task titled with the user's

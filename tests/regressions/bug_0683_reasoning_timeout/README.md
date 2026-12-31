@@ -21,7 +21,7 @@ Reasoning is decided per caller. Every call sends an explicit `think` flag;
 it is true by default for `cannot_finish`, `need_help`, the background
 `interaction_review`, `selection`, and `classify`, the callers whose eval
 accuracy dropped without reasoning. Intake and every other call run think=off
-(intake: 49 s → 12 s median, 11/11 fixtures). With `qwen4`, selection answers
+(intake: 49 s → 12 s median, 11/11 fixtures). With `qwen4-4bit`, selection answers
 in 5 to 30 s and the classifier in 1 to 2 s.
 `LLM_REASONING_CALLERS` replaces the default set per deployment; an empty
 value turns reasoning off everywhere.
