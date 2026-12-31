@@ -78,7 +78,7 @@ jobs:
           # OpenAI-compatible /v1 endpoint (app/models.py asserts on it),
           # not the /anthropic/ endpoint the Claude Code CLI callers use.
           LLM_PROXY_API_KEY: fake-key
-          LLM_PROXY_BASE_URL: https://llm.featherback-mermaid.ts.net/v1
+          LLM_PROXY_BASE_URL: https://llm-cloud.featherback-mermaid.ts.net/v1
         run: |
           set -euo pipefail
           echo "Running evals against models: $EVAL_MODELS"

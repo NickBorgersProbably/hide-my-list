@@ -194,7 +194,7 @@ run_e2e() {
   run_env+=(
     "ENABLE_E2E_CONVERSATIONS=true"
     "DATABASE_URL=$database_url"
-    "LLM_PROXY_BASE_URL=${LLM_PROXY_BASE_URL:-https://llm.featherback-mermaid.ts.net/v1}"
+    "LLM_PROXY_BASE_URL=${LLM_PROXY_BASE_URL:-https://llm-cloud.featherback-mermaid.ts.net/v1}"
     "LLM_PROXY_API_KEY=${LLM_PROXY_API_KEY:-fake-key}"
     "E2E_MAX_LLM_CALLS=${E2E_MAX_LLM_CALLS:-200}"
     "E2E_DEBUG_TURNS=${E2E_DEBUG_TURNS:-true}"

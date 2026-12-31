@@ -101,11 +101,11 @@ anything else whose output the fixtures score:
 
 ```bash
 ENABLE_LIVE_LLM_EVALS=true \
-EVAL_MODELS=qwen4 \
-EVAL_BASELINE_MODELS=qwen4 \
+EVAL_MODELS=qwen4-4bit \
+EVAL_BASELINE_MODELS=qwen4-4bit \
 EVAL_BUDGET_USD=5 \
 LLM_PROXY_API_KEY=fake-key \
-LLM_PROXY_BASE_URL=https://llm.featherback-mermaid.ts.net/v1 \
+LLM_PROXY_BASE_URL=https://llm-cloud.featherback-mermaid.ts.net/v1 \
 pytest tests/evals/ -q
 ```
 
@@ -435,7 +435,7 @@ The production app runtime uses the same proxy configuration.
 Model IDs are validated against a known-prefix allowlist (`claude-`, `gemma`,
 `gpt-`, `qwen`) at startup. Swapping a tier to any supported alias is a one-line
 change in `setup/model-tiers.json`; no Python adapter changes are required. Only
-the exact aliases in `_LOCAL_MODELS` (`qwen4` and `gemma4-small`) count as self-hosted.
+the exact aliases in `_LOCAL_MODELS` (`qwen4-4bit`) count as self-hosted.
 All LLM routing stays through `app/models.py:llm(tier)`.
 
 Unit tests for provider-boundary behavior must assert the exact `ChatOpenAI`

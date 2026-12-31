@@ -3,7 +3,7 @@ name: Model Swap Eval
 # Runs the eval layer against a CANDIDATE model alongside the current
 # baseline. Posts a markdown comparison report. Use this before
 # swapping a tier in setup/model-tiers.json to a cheaper / different
-# model (e.g., qwen4).
+# model (e.g., qwen4-4bit).
 #
 # Manual only (workflow_dispatch). Real LLM calls. Gated by
 # EVAL_BUDGET_USD soft cap (default $15). Typical cost $5-10 per run.
@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       candidate_model:
-        description: 'LiteLLM model alias to evaluate (e.g., qwen4)'
+        description: 'LiteLLM model alias to evaluate (e.g., qwen4-4bit)'
         required: true
         type: string
       candidate_tier:
@@ -110,7 +110,7 @@ jobs:
           # The proxy does not verify bearer tokens; the eval layer needs
           # the OpenAI-compatible /v1 endpoint. See nightly-evals.yml.
           LLM_PROXY_API_KEY: fake-key
-          LLM_PROXY_BASE_URL: https://llm.featherback-mermaid.ts.net/v1
+          LLM_PROXY_BASE_URL: https://llm-cloud.featherback-mermaid.ts.net/v1
           CANDIDATE: ${{ inputs.candidate_model }}
           TIER: ${{ inputs.candidate_tier }}
         run: |

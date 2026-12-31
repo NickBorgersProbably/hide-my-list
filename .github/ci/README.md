@@ -81,7 +81,7 @@ home-automation refactor:
   `actions/setup-python` first. Both work on the legacy runners too.
 - **Always `--network host`** so the nested container inherits the
   runner's Tailscale connection to LiteLLM at
-  `https://llm.featherback-mermaid.ts.net/v1`.
+  `https://llm-cloud.featherback-mermaid.ts.net/v1`.
 - **Every role goes through `.devcontainer/configure-codex.sh`**, which
   writes `~/.codex/config.toml` from `CODEX_MODEL` /
   `CODEX_MODEL_REASONING_EFFORT` (sourced from `.github/ci/agent-models.env`

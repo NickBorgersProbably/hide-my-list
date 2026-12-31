@@ -158,7 +158,7 @@ jobs:
           # The LiteLLM proxy does not verify bearer tokens; every other CI
           # caller passes the same literal. No secrets are used here.
           LLM_PROXY_API_KEY: fake-key
-          LLM_PROXY_BASE_URL: https://llm.featherback-mermaid.ts.net/v1
+          LLM_PROXY_BASE_URL: https://llm-cloud.featherback-mermaid.ts.net/v1
           AUTHORIZED_PEERS: '+15550000001,+15550000002'
           SIGNAL_ACCOUNT: '+15550009999'
           # OPENAI_API_KEY is deliberately unset: generate_reward_image()

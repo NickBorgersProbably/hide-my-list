@@ -171,7 +171,7 @@ initiation moment without offering a long task to someone who has only a few
 minutes. Conversation history stays out of this prompt: an earlier turn's "2
 hours" or "feeling sharp" may no longer be true, and every extra line
 lengthens the call, so the prompt wording stays short. Selection runs with
-model reasoning on by default: without it, `qwen4` misapplies the scoring and
+model reasoning on by default: without it, `qwen4-4bit` misapplies the scoring and
 offers a longer task when no time is stated. A call takes about 5 to 30 s.
 Operators can turn it off by leaving `selection` out of `LLM_REASONING_CALLERS`
 (the env var replaces the default set, not extends it).
